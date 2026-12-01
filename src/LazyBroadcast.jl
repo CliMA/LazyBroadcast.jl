@@ -72,7 +72,7 @@ struct LazyBroadcasted{T}
     value::T
 end
 Base.Broadcast.broadcasted(::typeof(lazy_broadcast), x) = LazyBroadcasted(x)
-Base.materialize(x::LazyBroadcasted) = instantiate(x.value)
+@inline Base.materialize(x::LazyBroadcasted) = instantiate(x.value)
 
 macro lazy_broadcast(expr)
     return quote

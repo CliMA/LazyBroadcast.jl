@@ -1,8 +1,9 @@
 # General case: do nothing (identity)
 substitute(x, code) = x
 substitute(x::Core.SSAValue, code) = substitute(code[x.id], code)
-substitute(x::Core.ReturnNode, code) = substitute(code[x.val.id], code)
 substitute(s::Symbol, code) = s
+# code_info lowers in Main, whose globals are the names in the expression
+substitute(x::GlobalRef, code) = x.mod === Main ? x.name : x
 # Expression: recursively substitute for Expr
 substitute(e::Expr, code) =
     Expr(substitute(e.head, code), substitute.(e.args, Ref(code))...)
@@ -22,7 +23,10 @@ function code_lowered_single_expression(expr)
     if code isa Symbol
         return code
     else
-        s = string(substitute(code[end], code))
+        # Lowering can end by returning the assigned variable instead of the
+        # value of the last call, so the last call is the expression.
+        last_call = findlast(st -> Base.Meta.isexpr(st, :call), code)
+        s = string(substitute(code[last_call], code))
         return Base.Meta.parse(s)
     end
 end
