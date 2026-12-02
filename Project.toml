@@ -1,7 +1,7 @@
 name = "LazyBroadcast"
 uuid = "9dccce8e-a116-406d-9fcc-a88ed4f510c8"
 authors = ["CliMA Contributors <clima-software@caltech.edu>"]
-version = "1.0.1"
+version = "1.1.0"
 
 [compat]
 julia = "1.10"
